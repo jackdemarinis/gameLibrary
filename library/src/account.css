@@ -1,0 +1,433 @@
+/* JackGames account page. Same flat terminal look as the home page (home.css supplies
+   the header, footer and .search field). Tokens only: theme.css + jackGames.css. */
+
+.accountPage {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-6);
+  padding-block: var(--sp-6) var(--sp-8);
+}
+
+.eyebrow {
+  margin: 0 0 var(--sp-1);
+  font: 600 var(--fs-label) var(--font-mono);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+.pageTitle {
+  margin: 0;
+  font: 700 clamp(1.6rem, 3vw, 2.2rem) var(--font-display);
+  letter-spacing: -0.02em;
+  color: var(--text-bright);
+  overflow-wrap: anywhere;
+}
+
+.lede {
+  max-width: 52ch;
+  margin: var(--sp-2) 0 var(--sp-5);
+  color: var(--text-2);
+  font-size: var(--fs-sm);
+}
+
+.fineprint {
+  margin: var(--sp-3) 0 0;
+  color: var(--muted);
+  font-size: var(--fs-xs);
+}
+
+.metaLine {
+  font: 500 var(--fs-label) var(--font-mono);
+  color: var(--muted);
+}
+
+.emptyLine {
+  margin: 0;
+  color: var(--muted);
+  font: 500 var(--fs-xs) var(--font-mono);
+}
+
+.loadingLine {
+  padding-block: var(--sp-7);
+  text-align: center;
+}
+
+.textLink {
+  color: var(--accent);
+  font: 600 var(--fs-xs) var(--font-mono);
+}
+
+.textLink:hover {
+  color: var(--accent-hover);
+}
+
+.backLine {
+  margin: 0;
+}
+
+/* ---------- notices ---------- */
+
+.notice {
+  margin: 0;
+  padding: var(--sp-2) var(--sp-3);
+  border: 1px solid var(--accent);
+  border-radius: var(--radius-sm);
+  background: var(--accent-soft);
+  color: var(--accent-tint);
+  font: 500 var(--fs-xs) var(--font-mono);
+}
+
+.notice-error {
+  border-color: var(--red);
+  background: var(--red-soft);
+  color: var(--red);
+}
+
+/* ---------- buttons ---------- */
+
+.actionButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sp-2);
+  height: 40px;
+  padding: 0 var(--sp-4);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+  color: var(--text-bright);
+  font: 600 var(--fs-xs) var(--font-mono);
+  letter-spacing: var(--tracking-button);
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.actionButton:disabled {
+  opacity: 0.5;
+  cursor: progress;
+}
+
+.actionSmall {
+  height: 32px;
+  padding: 0 var(--sp-3);
+  font-size: var(--fs-label);
+}
+
+.actionPrimary {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+
+.actionPrimary:hover:not(:disabled) {
+  border-color: var(--accent-hover);
+  background: var(--accent-hover);
+  color: var(--accent-ink);
+}
+
+.actionSecondary {
+  border-color: var(--accent);
+  background: transparent;
+  color: var(--accent);
+}
+
+.actionSecondary:hover:not(:disabled) {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.actionGhost {
+  background: transparent;
+  color: var(--text-2);
+}
+
+.actionGhost:hover:not(:disabled) {
+  border-color: var(--text-2);
+  color: var(--text-bright);
+}
+
+.actionDanger {
+  border-color: var(--red);
+  background: var(--red);
+  color: var(--bg-deep);
+}
+
+.actionDanger:hover:not(:disabled) {
+  background: var(--red-soft);
+  color: var(--red);
+}
+
+.confirmText {
+  margin: 0;
+  color: var(--highlight);
+  font: 600 var(--fs-label) var(--font-mono);
+}
+
+/* ---------- sign in ---------- */
+
+.authCard {
+  width: min(460px, 100%);
+  margin: var(--sp-6) auto 0;
+  padding: var(--sp-6);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-lg);
+  background: var(--surface-1);
+}
+
+.authTabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  margin-bottom: var(--sp-5);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+}
+
+.authTab {
+  height: 36px;
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  font: 600 var(--fs-xs) var(--font-mono);
+  cursor: pointer;
+}
+
+.authTab[aria-selected="true"] {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.stackForm {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+}
+
+.stackForm .label {
+  font-family: var(--font-mono);
+}
+
+.stackForm .actionButton {
+  align-self: flex-start;
+}
+
+.authCard .stackForm .actionPrimary {
+  align-self: stretch;
+  margin-top: var(--sp-2);
+}
+
+/* ---------- profile ---------- */
+
+.profileHead {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-5);
+}
+
+.avatar {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 72px;
+  height: 72px;
+  border: 1px solid var(--accent);
+  border-radius: var(--radius-md);
+  background: var(--accent-soft);
+  color: var(--accent);
+  font: 700 2rem var(--font-mono);
+}
+
+.profileText {
+  min-width: 0;
+}
+
+/* ---------- blocks ---------- */
+
+.panelBlock {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-4);
+}
+
+.subHeading {
+  margin: var(--sp-2) 0 0;
+  font: 600 var(--fs-xs) var(--font-mono);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  color: var(--text-2);
+  text-shadow: none;
+}
+
+.count {
+  color: var(--accent);
+}
+
+/* ---------- game cards ---------- */
+
+.gameCards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: var(--sp-4);
+}
+
+.gameCard {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-md);
+  background: var(--surface-1);
+  overflow: hidden;
+}
+
+.gameCardArt {
+  height: 96px;
+  border-bottom: 1px solid var(--border);
+  background: var(--art) var(--artFocus) / cover no-repeat, var(--surface-2);
+}
+
+.gameCardBody {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--sp-3);
+  padding: var(--sp-4);
+}
+
+.gameCardHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--sp-1) var(--sp-3);
+}
+
+.gameCardTitle {
+  margin: 0;
+  font: 700 var(--fs-sm) var(--font-display);
+  color: var(--text-bright);
+  text-shadow: none;
+}
+
+.statList {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--sp-2) var(--sp-4);
+  margin: 0;
+}
+
+.stat {
+  min-width: 0;
+}
+
+.stat dt {
+  font: 500 var(--fs-label) var(--font-mono);
+  color: var(--muted);
+}
+
+.stat dd {
+  margin: 0;
+  font: 700 var(--fs-sm) var(--font-mono);
+  color: var(--text-bright);
+  overflow-wrap: anywhere;
+}
+
+.cardActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-2);
+  margin-top: auto;
+  padding-top: var(--sp-2);
+}
+
+/* ---------- friends ---------- */
+
+.inlineForm {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-2);
+}
+
+.addFriend {
+  width: min(360px, 100%);
+}
+
+.personList {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-md);
+  background: var(--surface-1);
+}
+
+.personRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-2) var(--sp-4);
+  padding: var(--sp-3) var(--sp-4);
+  border-bottom: 1px solid var(--border);
+}
+
+.personRow:last-child {
+  border-bottom: 0;
+}
+
+.personName {
+  font: 700 var(--fs-xs) var(--font-mono);
+  color: var(--text-bright);
+}
+
+.rowActions {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-2);
+  margin-left: auto;
+}
+
+/* ---------- settings ---------- */
+
+.settingsGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: var(--sp-4);
+}
+
+.settingsCard {
+  padding: var(--sp-4);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-md);
+  background: var(--surface-1);
+}
+
+.settingsCard .subHeading {
+  margin-top: 0;
+}
+
+.dangerCard {
+  border-color: var(--red-soft);
+}
+
+.dangerCard .rowActions {
+  margin-left: 0;
+}
+
+@media (max-width: 560px) {
+  .authCard {
+    padding: var(--sp-5) var(--sp-4);
+  }
+
+  .profileHead {
+    gap: var(--sp-3);
+  }
+
+  .avatar {
+    width: 56px;
+    height: 56px;
+    font-size: 1.5rem;
+  }
+}

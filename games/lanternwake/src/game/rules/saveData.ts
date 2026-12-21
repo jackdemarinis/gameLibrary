@@ -1,6 +1,8 @@
 // The save file: what a checkpoint remembers. Parsing is defensive because it comes
 // from localStorage, which a player (or an old version) may have changed.
 
+import { notifySaveChanged } from "./saveEvents";
+
 export interface SaveData {
   version: 1;
   areaId: string;
@@ -50,6 +52,7 @@ export function loadSave(): SaveData | null {
 export function writeSave(save: SaveData): void {
   try {
     window.localStorage.setItem(saveKey, JSON.stringify(save));
+    notifySaveChanged();
   } catch {
     // Private windows can refuse storage; the run just won't persist.
   }
@@ -58,6 +61,7 @@ export function writeSave(save: SaveData): void {
 export function clearSave(): void {
   try {
     window.localStorage.removeItem(saveKey);
+    notifySaveChanged();
   } catch {
     // ignore
   }

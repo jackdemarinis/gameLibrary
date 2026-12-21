@@ -5,6 +5,7 @@ import "./themeAdapter.css";
 import "./lanternwakeHud.css";
 import "./stage.css";
 import { sfx } from "./engine/sfx";
+import { createCloudProgress } from "./game/rules/cloudProgress";
 import { Game } from "./play/game";
 import { registerOffline } from "./shared/offline";
 
@@ -23,9 +24,13 @@ const gameRoot = document.querySelector<HTMLDivElement>("#game-root");
 const stage = document.querySelector<HTMLDivElement>(".gameStage");
 if (!gameRoot || !stage) throw new Error("Application layers failed to mount.");
 
-const game = new Game(gameRoot, stage);
-void game.start();
-// Dev-only handle for automated play-testing scripts.
-if (import.meta.env.DEV) Object.assign(window, { lanternwake: game, lanternwakeSfx: sfx });
+// Pull the account's save (if signed in) before the game reads it.
+const cloud = createCloudProgress();
+void cloud.sync().finally(() => {
+  const game = new Game(gameRoot, stage, cloud.username);
+  void game.start();
+  // Dev-only handle for automated play-testing scripts.
+  if (import.meta.env.DEV) Object.assign(window, { lanternwake: game, lanternwakeSfx: sfx });
+});
 
 registerOffline("../", ['16px "Jersey 15"', '16px "Jersey 10"']);
