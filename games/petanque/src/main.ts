@@ -44,6 +44,7 @@ import {
   type World,
 } from "./simulation/physics";
 import { registerOffline } from "./shared/offline";
+import { saveMatchToRecord, startCloudRecord } from "./cloudRecord";
 import { Hud } from "./ui/hud";
 import { createCharacter, throwTiming, type CharacterView } from "./view/characterModel";
 import { createAimGuide, createBallMesh, createScoreRing, rollMesh } from "./view/props";
@@ -289,10 +290,22 @@ function publishOutcome(outcome: Outcome, flow: "resume" | "keepScreen" = "resum
   applyOutcome(outcome, flow);
 }
 
+// One career-record entry per match, however many times its result is shown.
+let matchRecorded = false;
+
+function recordFinishedMatch(match: MatchState): void {
+  if (matchRecorded || match.winner === null) return;
+  matchRecorded = true;
+  const mine = match.config.players.filter((player) => (isOnline() ? player.controllerId === session.myId : !player.isCpu));
+  saveMatchToRecord({ myTeams: mine.map((player) => player.team), winner: match.winner, scores: match.scores, online: isOnline() });
+}
+
 function applyOutcome(outcome: Outcome, flow: "resume" | "keepScreen" = "resume"): void {
   pendingOutcome = null;
   matchState = outcome.match;
   if (isOnline()) session.inMatch = true;
+  if (outcome.event === "start") matchRecorded = false;
+  if (outcome.event === "matchOver" && flow === "resume") recordFinishedMatch(outcome.match);
 
   setCourt(outcome.match.config.courtId);
   syncPitch(outcome);
@@ -962,4 +975,5 @@ document.addEventListener("visibilitychange", () => {
 window.addEventListener("resize", () => stage.resize());
 showTitle();
 requestAnimationFrame(frame);
+startCloudRecord();
 registerOffline("../", ['700 16px "IBM Plex Sans"', '600 16px "IBM Plex Mono"']);
