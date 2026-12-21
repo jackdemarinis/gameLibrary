@@ -13,7 +13,8 @@ import {
   type UpgradeState,
 } from "./state";
 
-const SAVE_KEY = "dustline-brigade/save";
+/** Save file 1 keeps the original key, so saves from before save files carry over. */
+export const defaultSaveKey = "dustline-brigade/save";
 
 export interface SaveStore {
   key: string;
@@ -23,11 +24,11 @@ export interface SaveStore {
   clear(): void;
 }
 
-export function createSaveStore(storage: Storage): SaveStore {
+export function createSaveStore(storage: Storage, saveKey: string = defaultSaveKey): SaveStore {
   return {
-    key: SAVE_KEY,
+    key: saveKey,
     load() {
-      const raw = storage.getItem(SAVE_KEY);
+      const raw = storage.getItem(saveKey);
 
       if (!raw) {
         return null;
@@ -47,8 +48,8 @@ export function createSaveStore(storage: Storage): SaveStore {
       if (existing) {
         const serialized = JSON.stringify(existing);
 
-        if (storage.getItem(SAVE_KEY) !== serialized) {
-          storage.setItem(SAVE_KEY, serialized);
+        if (storage.getItem(saveKey) !== serialized) {
+          storage.setItem(saveKey, serialized);
         }
 
         return existing;
@@ -59,10 +60,10 @@ export function createSaveStore(storage: Storage): SaveStore {
       return save;
     },
     write(data) {
-      storage.setItem(SAVE_KEY, JSON.stringify(data));
+      storage.setItem(saveKey, JSON.stringify(data));
     },
     clear() {
-      storage.removeItem(SAVE_KEY);
+      storage.removeItem(saveKey);
     },
   };
 }

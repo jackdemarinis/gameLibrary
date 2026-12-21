@@ -16,12 +16,14 @@ import {
 } from "../../game/simulation/shop";
 import { createInitialSave } from "../../game/simulation/state";
 import type { SaveStore } from "../../game/simulation/saveStore";
+import type { SaveFiles } from "../../game/simulation/saveFiles";
 import type { CloudSave } from "../../shared/cloudSave";
 import type {
   AppChrome,
   HudViewModel,
   LevelIntroViewModel,
   LevelSelectViewModel,
+  SaveFilesViewModel,
   ShopViewModel,
   StartViewModel,
 } from "../../ui/AppChrome";
@@ -31,6 +33,8 @@ export interface SceneBridgeOptions {
   saveStore: SaveStore;
   /** The JackGames account sync, when the page has one (tests don't). */
   cloud?: CloudSave;
+  /** The three save files; saveStore is the active one. Absent in tests. */
+  saveFiles?: SaveFiles;
 }
 
 export interface BattleFlowResult {
@@ -44,11 +48,13 @@ export class SceneBridge {
   readonly chrome: AppChrome;
   readonly saveStore: SaveStore;
   readonly cloud: CloudSave | null;
+  readonly saveFiles: SaveFiles | null;
 
   constructor(options: SceneBridgeOptions) {
     this.chrome = options.chrome;
     this.saveStore = options.saveStore;
     this.cloud = options.cloud ?? null;
+    this.saveFiles = options.saveFiles ?? null;
   }
 
   /** The signed-in JackGames username, if the campaign is synced to an account. */
@@ -202,6 +208,10 @@ export class SceneBridge {
     const updated = purchaseWeaponUpgrade(this.loadOrCreateSave(), kind);
     this.saveStore.write(updated);
     return updated;
+  }
+
+  showSaveFiles(model: SaveFilesViewModel): void {
+    this.chrome.renderSaveFiles(model);
   }
 
   showStart(model: StartViewModel): void {

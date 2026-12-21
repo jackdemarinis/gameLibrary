@@ -266,6 +266,101 @@
   font-size: 1rem;
 }
 
+/* ---- save files ---- */
+.saveFilesHeading {
+  margin: 0;
+  color: var(--dl-gold);
+  font: 700 clamp(1.8rem, 4vw, 2.8rem) var(--font-pixel-display);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  text-shadow: var(--dl-text-outline);
+}
+
+.saveFileGrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(12px, 2vw, 20px);
+}
+
+.saveFileCard {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-height: 240px;
+  padding: 18px;
+  border: var(--dl-line) solid var(--dl-ink);
+  background: var(--dl-plate);
+  box-shadow: var(--dl-plate-bevel);
+  clip-path: var(--dlNotch);
+  color: var(--dl-khaki);
+}
+
+.saveFileCard-active {
+  background: var(--dl-olive-dark);
+  box-shadow: var(--dl-olive-bevel);
+}
+
+.saveFileHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.saveFileTitle {
+  margin: 0;
+  color: var(--dl-gold);
+  font: 700 1.3rem var(--font-pixel-display);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  text-shadow: var(--dl-text-outline);
+}
+
+.saveFileTag {
+  padding: 2px 8px;
+  border: var(--dl-line) solid var(--dl-ink);
+  background: var(--dl-gold);
+  color: var(--dl-ink);
+  font: 700 0.75rem var(--font-pixel-display);
+  text-transform: uppercase;
+}
+
+.saveFileLines {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 1.05rem;
+  line-height: 1.3;
+}
+
+.saveFileEmpty {
+  color: var(--dl-khaki-dim);
+}
+
+.saveFileConfirm {
+  margin: 0;
+  color: var(--dl-ember-light);
+  font-size: 1rem;
+  line-height: 1.3;
+}
+
+.saveFileActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: auto;
+}
+
+.start-screen .saveFileButton {
+  flex: 1;
+  min-height: 48px;
+  padding: 10px 14px 12px;
+  font-size: 0.95rem;
+}
+
 /* ---- small screens ---- */
 @media (max-width: 760px) {
   .start-art {
@@ -293,5 +388,13 @@
 
   .start-play-button {
     width: 100%;
+  }
+
+  .saveFileGrid {
+    grid-template-columns: 1fr;
+  }
+
+  .saveFileCard {
+    min-height: 0;
   }
 }

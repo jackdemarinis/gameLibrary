@@ -1,10 +1,11 @@
-// Dustline's cloud save: the campaign save store, synced to a JackGames account.
-// Settings (volume, key bindings) stay per browser on purpose.
+// Dustline's cloud save: all three save files (see saveFiles.ts), synced to a JackGames
+// account. Settings (volume, key bindings) stay per browser on purpose.
 
 import { createCloudSave, type CloudSave, type CloudStat } from "../../shared/cloudSave";
 import { battleLevelOrder } from "../content/levelCatalog";
 import { weaponOrder } from "../content/weaponCatalog";
-import { createSaveStore, type SaveStore } from "./saveStore";
+import { applyBlob, createSaveFiles, saveFileCount, toBlob, type SaveFiles } from "./saveFiles";
+import type { SaveStore } from "./saveStore";
 import { difficultyDefinitions, type SaveData } from "./state";
 
 export function campaignStats(save: SaveData): CloudStat[] {
@@ -18,43 +19,67 @@ export function campaignStats(save: SaveData): CloudStat[] {
   ];
 }
 
-/** A save store whose writes also go to the cloud, plus the cloud client itself. */
-export function createCloudCampaign(storage: Storage): { saveStore: SaveStore; cloud: CloudSave } {
-  const local = createSaveStore(storage);
+/** The account page shows the active file's campaign, and how many files are in use. */
+export function saveFilesStats(files: SaveFiles): CloudStat[] {
+  const used = files.all().filter((entry) => entry.save !== null).length;
+  const active = files.file(files.active).load();
+  const fileStats: CloudStat[] = [
+    { label: "Save file", value: `File ${files.active}` },
+    { label: "Files in use", value: `${used} / ${saveFileCount}` },
+  ];
+  return active ? [...fileStats, ...campaignStats(active)] : fileStats;
+}
+
+/** Save files whose writes also go to the cloud, plus the cloud client itself. */
+export function createCloudCampaign(storage: Storage): { saveFiles: SaveFiles; saveStore: SaveStore; cloud: CloudSave } {
+  const files = createSaveFiles(storage);
   const cloud = createCloudSave({
     game: "dustline",
     storage,
     collect: () => {
-      const save = local.load();
-      return save ? { data: save, stats: campaignStats(save) } : null;
+      const blob = toBlob(files);
+      return blob ? { data: blob, stats: saveFilesStats(files) } : null;
     },
-    apply: (data) => {
-      if (data === null || typeof data !== "object") {
-        local.clear();
-      } else {
-        // Written raw: load() normalizes it like any save from storage.
-        storage.setItem(local.key, JSON.stringify(data));
-      }
-    },
+    apply: (data) => applyBlob(storage, files, data),
   });
 
-  const saveStore: SaveStore = {
-    key: local.key,
-    load: () => local.load(),
-    loadOrCreate() {
-      const hadSave = storage.getItem(local.key) !== null;
-      const save = local.loadOrCreate();
-      if (!hadSave) cloud.changed();
-      return save;
+  const saveFiles: SaveFiles = {
+    get active() {
+      return files.active;
     },
-    write(data) {
-      local.write(data);
+    setActive(file) {
+      if (file === files.active) return;
+      files.setActive(file);
       cloud.changed();
     },
-    clear() {
-      local.clear();
-      cloud.changed();
-    },
+    file: (file) => synced(files.file(file)),
+    all: () => files.all(),
+    activeStore: synced(files.activeStore),
   };
-  return { saveStore, cloud };
+
+  // Every write or clear of any file tells the cloud.
+  function synced(store: SaveStore): SaveStore {
+    return {
+      get key() {
+        return store.key;
+      },
+      load: () => store.load(),
+      loadOrCreate() {
+        const hadSave = storage.getItem(store.key) !== null;
+        const save = store.loadOrCreate();
+        if (!hadSave) cloud.changed();
+        return save;
+      },
+      write(data) {
+        store.write(data);
+        cloud.changed();
+      },
+      clear() {
+        store.clear();
+        cloud.changed();
+      },
+    };
+  }
+
+  return { saveFiles, saveStore: saveFiles.activeStore, cloud };
 }
