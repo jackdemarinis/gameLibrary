@@ -254,8 +254,9 @@ export class AppChrome {
       })
       .join("");
     const backButton = this.renderActionButton("files-back", model.backAction, actionMap, "start-secondary-button");
+    const art = getDustlineMenuArt();
     this.root.innerHTML = `
-      <section class="start-screen saveFilesScreen">
+      <section class="start-screen saveFilesScreen"${art.backdrop ? ` style="background-image: url('${art.backdrop}')"` : ""}>
         <article class="start-panel">
           <div class="start-logo saveFilesLogo">
             <p class="start-eyebrow">Arcade Campaign</p>

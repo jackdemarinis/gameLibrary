@@ -302,7 +302,7 @@ export class Game {
     const current = activeFile();
     const options = saveFileNumbers.map((file) => {
       const save = loadSaveFile(file);
-      const marker = file === current && save ? " ◂" : "";
+      const marker = file === current && save ? " ★" : ""; // last played
       return {
         label: save ? `File ${file} · ${this.fileSummary(save)}${marker}` : `File ${file} · Empty`,
         action: () => (save ? this.showSaveFile(file, save) : this.useFile(file, null)),
