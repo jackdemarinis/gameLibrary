@@ -14,7 +14,9 @@ import { areas } from "../game/content/areas";
 import type { DialogueDef, PickupKind } from "../game/content/areaTypes";
 import { foeXp, levelForXp, statsFor } from "../game/rules/progression";
 import { ExploreGrid, clearExplored, loadExplored, writeExplored } from "../game/rules/exploration";
-import { clearSave, loadSave, newSave, writeSave, type SaveData } from "../game/rules/saveData";
+import { clearSave, loadSave, loadSaveFile, newSave, writeSave, type SaveData } from "../game/rules/saveData";
+import { activeFile, saveFileNumbers, setActiveFile, type SaveFileNumber } from "../game/rules/saveFiles";
+import { formatPlayTime } from "../game/rules/cloudProgress";
 import { questLog } from "../game/rules/quests";
 import { keyName, loadSettings, writeSettings, type Settings } from "../game/rules/settings";
 import { moodPresets } from "../world/artPalette";
@@ -282,27 +284,71 @@ export class Game {
     const saved = loadSave();
     const options = [];
     if (saved) options.push({ label: "Continue", action: () => this.begin(saved) });
-    options.push({
-      label: saved ? "New Game" : "Begin",
-      // Starting over erases a real save, so that asks first.
-      action: () => (saved ? this.confirmNewGame() : this.startNewGame()),
-    });
+    else options.push({ label: "Begin", action: () => this.startNewGame() });
+    options.push({ label: "Save Files", action: () => this.showSaveFiles() });
     const blurb = "The lanterns of the moor are going out. Carry the last flame into the dark.";
+    const where = saved ? ` File ${activeFile()}.` : "";
     const account = this.cloudUsername ? ` Saving to ${this.cloudUsername}'s JackGames account.` : "";
-    this.hud.showMenu("title", "Lanternwake", blurb + account, options);
+    this.hud.showMenu("title", "Lanternwake", blurb + where + account, options);
   }
 
-  private confirmNewGame(): void {
+  private fileSummary(save: SaveData): string {
+    const level = levelForXp(save.xp).level;
+    return `Lv ${level} · ${areas[save.areaId]?.name ?? save.areaId} · ${formatPlayTime(save.playSeconds)}`;
+  }
+
+  // Three save files: starting over in one never touches the others.
+  private showSaveFiles(): void {
+    const current = activeFile();
+    const options = saveFileNumbers.map((file) => {
+      const save = loadSaveFile(file);
+      const marker = file === current && save ? " ◂" : "";
+      return {
+        label: save ? `File ${file} · ${this.fileSummary(save)}${marker}` : `File ${file} · Empty`,
+        action: () => (save ? this.showSaveFile(file, save) : this.useFile(file, null)),
+      };
+    });
+    options.push({ label: "Back", action: () => this.showTitle() });
+    this.hud.showMenu("files", "Save Files", "Pick a journey to continue, or begin a new one in an empty file.", options);
+  }
+
+  private showSaveFile(file: SaveFileNumber, save: SaveData): void {
+    this.hud.showMenu("files", `File ${file}`, this.fileSummary(save), [
+      { label: "Play", action: () => this.useFile(file, save) },
+      { label: "Erase File", action: () => this.confirmErase(file) },
+      { label: "Back", action: () => this.showSaveFiles() },
+    ]);
+  }
+
+  private confirmErase(file: SaveFileNumber): void {
     const where = this.cloudUsername ? " here and on your JackGames account" : "";
     this.hud.showMenu(
       "confirm",
-      "Start over?",
-      `This erases your hero, levels, hearts, quests and map${where}. It can't be undone.`,
+      `Erase File ${file}?`,
+      `This erases that hero, their levels, hearts, quests and map${where}. Your other files stay. It can't be undone.`,
       [
-        { label: "Keep My Save", action: () => this.showTitle() },
-        { label: "Erase & Begin", action: () => this.startNewGame() },
+        { label: "Keep It", action: () => this.showSaveFiles() },
+        { label: "Erase", action: () => this.eraseFile(file) },
       ],
     );
+  }
+
+  private eraseFile(file: SaveFileNumber): void {
+    clearSave(file);
+    clearExplored(file);
+    if (file === activeFile()) {
+      this.explored = {};
+      this.exploreGrid = this.area ? new ExploreGrid(this.area.def.size) : null;
+    }
+    this.showSaveFiles();
+  }
+
+  /** Make a file active and play it (null: it's empty, so a new journey starts there). */
+  private useFile(file: SaveFileNumber, save: SaveData | null): void {
+    setActiveFile(file);
+    this.explored = loadExplored();
+    if (save) this.begin(save);
+    else this.startNewGame();
   }
 
   private startNewGame(): void {

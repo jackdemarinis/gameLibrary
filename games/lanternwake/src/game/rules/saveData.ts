@@ -2,6 +2,7 @@
 // from localStorage, which a player (or an old version) may have changed.
 
 import { notifySaveChanged } from "./saveEvents";
+import { activeFile, saveKeyFor, type SaveFileNumber } from "./saveFiles";
 
 export interface SaveData {
   version: 1;
@@ -15,7 +16,6 @@ export interface SaveData {
   lastHint?: string;
 }
 
-export const saveKey = "lanternwake3d.save.v1";
 
 export function newSave(): SaveData {
   return { version: 1, areaId: "wickmoor", spawnId: "start", xp: 0, heartContainers: 0, flags: [], playSeconds: 0 };
@@ -41,9 +41,14 @@ export function parseSave(raw: string | null): SaveData | null {
   }
 }
 
+/** The active save file's save. */
 export function loadSave(): SaveData | null {
+  return loadSaveFile(activeFile());
+}
+
+export function loadSaveFile(file: SaveFileNumber): SaveData | null {
   try {
-    return parseSave(window.localStorage.getItem(saveKey));
+    return parseSave(window.localStorage.getItem(saveKeyFor(file)));
   } catch {
     return null;
   }
@@ -51,16 +56,16 @@ export function loadSave(): SaveData | null {
 
 export function writeSave(save: SaveData): void {
   try {
-    window.localStorage.setItem(saveKey, JSON.stringify(save));
+    window.localStorage.setItem(saveKeyFor(activeFile()), JSON.stringify(save));
     notifySaveChanged();
   } catch {
     // Private windows can refuse storage; the run just won't persist.
   }
 }
 
-export function clearSave(): void {
+export function clearSave(file: SaveFileNumber = activeFile()): void {
   try {
-    window.localStorage.removeItem(saveKey);
+    window.localStorage.removeItem(saveKeyFor(file));
     notifySaveChanged();
   } catch {
     // ignore
