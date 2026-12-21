@@ -104,7 +104,11 @@ export class Game {
   private victoryTimer = -1;
   private readonly context: PlayContext;
 
-  constructor(gameRoot: HTMLElement, hudRoot: HTMLElement) {
+  /** The signed-in JackGames username, when the save syncs to an account. */
+  private readonly cloudUsername: string | null;
+
+  constructor(gameRoot: HTMLElement, hudRoot: HTMLElement, cloudUsername: string | null = null) {
+    this.cloudUsername = cloudUsername;
     this.pipeline = new RetroPipeline(gameRoot);
     this.input = new Input(this.pipeline.canvas);
     this.controls = new BufferedControls(this.input);
@@ -280,15 +284,33 @@ export class Game {
     if (saved) options.push({ label: "Continue", action: () => this.begin(saved) });
     options.push({
       label: saved ? "New Game" : "Begin",
-      action: () => {
-        clearSave();
-        clearExplored();
-        this.explored = {};
-        this.exploreGrid = this.area ? new ExploreGrid(this.area.def.size) : null;
-        this.begin(newSave());
-      },
+      // Starting over erases a real save, so that asks first.
+      action: () => (saved ? this.confirmNewGame() : this.startNewGame()),
     });
-    this.hud.showMenu("title", "Lanternwake", "The lanterns of the moor are going out. Carry the last flame into the dark.", options);
+    const blurb = "The lanterns of the moor are going out. Carry the last flame into the dark.";
+    const account = this.cloudUsername ? ` Saving to ${this.cloudUsername}'s JackGames account.` : "";
+    this.hud.showMenu("title", "Lanternwake", blurb + account, options);
+  }
+
+  private confirmNewGame(): void {
+    const where = this.cloudUsername ? " here and on your JackGames account" : "";
+    this.hud.showMenu(
+      "confirm",
+      "Start over?",
+      `This erases your hero, levels, hearts, quests and map${where}. It can't be undone.`,
+      [
+        { label: "Keep My Save", action: () => this.showTitle() },
+        { label: "Erase & Begin", action: () => this.startNewGame() },
+      ],
+    );
+  }
+
+  private startNewGame(): void {
+    clearSave();
+    clearExplored();
+    this.explored = {};
+    this.exploreGrid = this.area ? new ExploreGrid(this.area.def.size) : null;
+    this.begin(newSave());
   }
 
   private begin(save: SaveData): void {

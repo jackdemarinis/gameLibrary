@@ -1,6 +1,8 @@
 // Fog-of-war for the map: a bit grid per area that fills in around the hero.
 // Pure logic (no DOM) so it is unit-tested; storage wrappers live at the bottom.
 
+import { notifySaveChanged } from "./saveEvents";
+
 /** Metres per map cell. */
 export const exploreCell = 2;
 /** How far around the hero the map reveals, in metres. */
@@ -93,6 +95,7 @@ export function loadExplored(): Record<string, string> {
 export function writeExplored(explored: Record<string, string>): void {
   try {
     window.localStorage.setItem(exploreKey, JSON.stringify(explored));
+    notifySaveChanged();
   } catch {
     // Storage refused: the map just won't persist this visit.
   }
@@ -101,6 +104,7 @@ export function writeExplored(explored: Record<string, string>): void {
 export function clearExplored(): void {
   try {
     window.localStorage.removeItem(exploreKey);
+    notifySaveChanged();
   } catch {
     // ignore
   }
