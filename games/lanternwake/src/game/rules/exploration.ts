@@ -2,6 +2,7 @@
 // Pure logic (no DOM) so it is unit-tested; storage wrappers live at the bottom.
 
 import { notifySaveChanged } from "./saveEvents";
+import { activeFile, exploreKeyFor, type SaveFileNumber } from "./saveFiles";
 
 /** Metres per map cell. */
 export const exploreCell = 2;
@@ -80,11 +81,11 @@ export class ExploreGrid {
   }
 }
 
-export const exploreKey = "lanternwake3d.map.v1";
 
-export function loadExplored(): Record<string, string> {
+/** The active save file's explored map. */
+export function loadExplored(file: SaveFileNumber = activeFile()): Record<string, string> {
   try {
-    const value = JSON.parse(window.localStorage.getItem(exploreKey) ?? "{}") as unknown;
+    const value = JSON.parse(window.localStorage.getItem(exploreKeyFor(file)) ?? "{}") as unknown;
     if (!value || typeof value !== "object") return {};
     return Object.fromEntries(Object.entries(value as Record<string, unknown>).filter((entry): entry is [string, string] => typeof entry[1] === "string"));
   } catch {
@@ -94,16 +95,16 @@ export function loadExplored(): Record<string, string> {
 
 export function writeExplored(explored: Record<string, string>): void {
   try {
-    window.localStorage.setItem(exploreKey, JSON.stringify(explored));
+    window.localStorage.setItem(exploreKeyFor(activeFile()), JSON.stringify(explored));
     notifySaveChanged();
   } catch {
     // Storage refused: the map just won't persist this visit.
   }
 }
 
-export function clearExplored(): void {
+export function clearExplored(file: SaveFileNumber = activeFile()): void {
   try {
-    window.localStorage.removeItem(exploreKey);
+    window.localStorage.removeItem(exploreKeyFor(file));
     notifySaveChanged();
   } catch {
     // ignore

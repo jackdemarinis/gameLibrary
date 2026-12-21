@@ -38,11 +38,11 @@ if (!gameRoot || !chromeRoot) {
 }
 
 const chrome = new AppChrome(chromeRoot);
-const { saveStore, cloud } = createCloudCampaign(window.localStorage);
+const { saveFiles, saveStore, cloud } = createCloudCampaign(window.localStorage);
 
 // Pull the account's campaign (if signed in) before the game reads its save.
 void cloud.sync().finally(() => {
-  const bridge = new SceneBridge({ chrome, saveStore, cloud });
+  const bridge = new SceneBridge({ chrome, saveStore, cloud, saveFiles });
   createGame(gameRoot, bridge);
 });
 

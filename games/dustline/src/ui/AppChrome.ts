@@ -27,6 +27,25 @@ export interface StartViewModel {
   extraActions?: UiAction[];
 }
 
+export interface SaveFileCardViewModel {
+  /** "File 1" etc. */
+  title: string;
+  /** Marked as the file played last. */
+  isActive: boolean;
+  /** Short lines describing the campaign; empty for an empty file. */
+  lines: string[];
+  /** Shown instead of the actions: e.g. "Erase File 2? This can't be undone." */
+  confirmText?: string;
+  actions: UiAction[];
+}
+
+export interface SaveFilesViewModel {
+  title: string;
+  subtitle: string;
+  files: SaveFileCardViewModel[];
+  backAction: UiAction;
+}
+
 export interface ShopOfferViewModel {
   iconLabel: string;
   /** Which pixel icon to show (an upgrade key or cannon id); falls back to iconLabel text. */
@@ -209,6 +228,49 @@ export class AppChrome {
       </section>
     `;
 
+    this.bindActionMap(actionMap);
+  }
+
+  renderSaveFiles(model: SaveFilesViewModel): void {
+    const actionMap = new Map<string, UiAction>();
+    const cards = model.files
+      .map((file, fileIndex) => {
+        const buttons = file.actions
+          .map((action, index) => this.renderActionButton(`file-${fileIndex}-${index}`, action, actionMap, "saveFileButton"))
+          .join("");
+        const body = file.lines.length
+          ? file.lines.map((line) => `<li>${line}</li>`).join("")
+          : `<li class="saveFileEmpty">Empty</li>`;
+        return `
+          <article class="saveFileCard${file.isActive ? " saveFileCard-active" : ""}${file.lines.length ? "" : " saveFileCard-empty"}">
+            <header class="saveFileHead">
+              <h2 class="saveFileTitle">${file.title}</h2>
+              ${file.isActive ? `<span class="saveFileTag">Last played</span>` : ""}
+            </header>
+            <ul class="saveFileLines">${body}</ul>
+            ${file.confirmText ? `<p class="saveFileConfirm">${file.confirmText}</p>` : ""}
+            <div class="saveFileActions">${buttons}</div>
+          </article>`;
+      })
+      .join("");
+    const backButton = this.renderActionButton("files-back", model.backAction, actionMap, "start-secondary-button");
+    const art = getDustlineMenuArt();
+    this.root.innerHTML = `
+      <section class="start-screen saveFilesScreen"${art.backdrop ? ` style="background-image: url('${art.backdrop}')"` : ""}>
+        <article class="start-panel">
+          <div class="start-logo saveFilesLogo">
+            <p class="start-eyebrow">Arcade Campaign</p>
+            <h1 class="saveFilesHeading">${model.title}</h1>
+            <p class="start-subtitle">${model.subtitle}</p>
+          </div>
+          <div class="saveFileGrid">${cards}</div>
+          <div class="start-footer saveFilesFooter">
+            <p class="start-save-status">Each file is its own campaign. Starting over in one never touches the others.</p>
+            <div class="start-actions">${backButton}</div>
+          </div>
+        </article>
+      </section>
+    `;
     this.bindActionMap(actionMap);
   }
 

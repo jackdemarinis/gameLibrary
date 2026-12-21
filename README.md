@@ -117,11 +117,13 @@ browser; signed out, everything still works from localStorage.
   `src/shared/cloudSave.ts`, which syncs before the game reads its save and
   uploads shortly after each write. Revisions catch two devices writing at once;
   a reset is stored as a revision with no data, so every browser clears its copy.
-  Dustline syncs its campaign, Lanternwake its checkpoint save and map, and
-  Pétanque a career record (matches, wins, points). Settings stay per browser.
-- **Restarting a game**: Dustline and Lanternwake have a New Game button on the
-  title screen that asks before erasing. Any game can also be reset from the
-  account page.
+  Dustline syncs its three campaign files, Lanternwake its three files (checkpoint
+  save and map each), and Pétanque a career record (matches, wins, points). Settings stay per browser.
+- **Save files**: Dustline and Lanternwake have three save files each (title
+  screen > Save Files), for guests and accounts alike. Start a new game in an
+  empty file without touching the others, or erase one file (it asks first).
+  File 1 uses the original storage keys, so older saves load as file 1. The
+  account page's reset erases every file of that game.
 - **Friends**: send a request by username; once accepted you can open each
   other's stats (`/account/?player=<name>`). Stats are friends-only.
 - **Account page**: your stats per game, reset progress, friends, change password,
