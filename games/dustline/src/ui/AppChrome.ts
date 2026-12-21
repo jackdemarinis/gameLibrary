@@ -23,6 +23,8 @@ export interface StartViewModel {
   saveStatus: string;
   playAction: UiAction;
   secondaryAction?: UiAction;
+  /** More buttons, shown before the others (e.g. New Game). */
+  extraActions?: UiAction[];
 }
 
 export interface ShopOfferViewModel {
@@ -174,6 +176,9 @@ export class AppChrome {
     const secondaryButton = model.secondaryAction
       ? this.renderActionButton("start-secondary", model.secondaryAction, actionMap, "start-secondary-button")
       : "";
+    const extraButtons = (model.extraActions ?? [])
+      .map((action, index) => this.renderActionButton(`start-extra-${index}`, action, actionMap, "start-secondary-button"))
+      .join("");
     const art = getDustlineMenuArt();
     const titleWords = model.title
       .split(" ")
@@ -198,7 +203,7 @@ export class AppChrome {
           </div>
           <div class="start-footer">
             <p class="start-save-status">${model.saveStatus}</p>
-            <div class="start-actions">${secondaryButton}${playButton}</div>
+            <div class="start-actions">${extraButtons}${secondaryButton}${playButton}</div>
           </div>
         </article>
       </section>

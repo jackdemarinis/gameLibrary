@@ -241,6 +241,14 @@
   box-shadow: var(--dl-olive-bevel-press);
 }
 
+.start-screen .chrome-button-danger,
+.start-screen .chrome-button-danger:hover:not(:disabled) {
+  background: var(--dl-red);
+  color: var(--dl-khaki);
+  box-shadow: var(--dl-red-bevel);
+  text-shadow: var(--dl-text-outline);
+}
+
 /* clip-path hides outlines, so focus is drawn inside the button. */
 .start-screen .chrome-button:focus-visible {
   outline: none;

@@ -6,7 +6,7 @@ import "./dustlineMenu.css";
 import "./dustlinePixelMenus.css";
 import "./stage.css";
 import { applyThemeVariables } from "./game/config/theme";
-import { createSaveStore } from "./game/simulation/saveStore";
+import { createCloudCampaign } from "./game/simulation/cloudCampaign";
 import { createGame } from "./phaser/boot/createGame";
 import { SceneBridge } from "./phaser/adapters/sceneBridge";
 import { AppChrome } from "./ui/AppChrome";
@@ -38,10 +38,13 @@ if (!gameRoot || !chromeRoot) {
 }
 
 const chrome = new AppChrome(chromeRoot);
-const saveStore = createSaveStore(window.localStorage);
-const bridge = new SceneBridge({ chrome, saveStore });
+const { saveStore, cloud } = createCloudCampaign(window.localStorage);
 
-createGame(gameRoot, bridge);
+// Pull the account's campaign (if signed in) before the game reads its save.
+void cloud.sync().finally(() => {
+  const bridge = new SceneBridge({ chrome, saveStore, cloud });
+  createGame(gameRoot, bridge);
+});
 
 // Browsers only start audio after a click or key press; the music waits for it.
 window.addEventListener("pointerdown", unlockSound);

@@ -16,6 +16,7 @@ import {
 } from "../../game/simulation/shop";
 import { createInitialSave } from "../../game/simulation/state";
 import type { SaveStore } from "../../game/simulation/saveStore";
+import type { CloudSave } from "../../shared/cloudSave";
 import type {
   AppChrome,
   HudViewModel,
@@ -28,6 +29,8 @@ import type {
 export interface SceneBridgeOptions {
   chrome: AppChrome;
   saveStore: SaveStore;
+  /** The JackGames account sync, when the page has one (tests don't). */
+  cloud?: CloudSave;
 }
 
 export interface BattleFlowResult {
@@ -40,10 +43,17 @@ export interface BattleFlowResult {
 export class SceneBridge {
   readonly chrome: AppChrome;
   readonly saveStore: SaveStore;
+  readonly cloud: CloudSave | null;
 
   constructor(options: SceneBridgeOptions) {
     this.chrome = options.chrome;
     this.saveStore = options.saveStore;
+    this.cloud = options.cloud ?? null;
+  }
+
+  /** The signed-in JackGames username, if the campaign is synced to an account. */
+  get cloudUsername(): string | null {
+    return this.cloud?.username ?? null;
   }
 
   loadSave(): SaveData | null {
@@ -66,6 +76,7 @@ export class SceneBridge {
     return save;
   }
 
+  /** Erase the campaign (credits, upgrades, cannons, levels). Synced accounts lose it too. */
   clearSave(): void {
     this.saveStore.clear();
   }
