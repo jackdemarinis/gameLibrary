@@ -25,7 +25,7 @@ games/
   lanternwake/   Lanternwake: its own npm project (Three.js + Rapier)
   petanque/      Pétanque Park: its own npm project (Three.js)
 library/         the home page + install shell (icons, manifest, service worker)
-app/             FastAPI: serves the built site, relays Pétanque's online rooms
+app/             FastAPI: serves the built site, accounts + cloud saves + friends, Pétanque's rooms
 tests/           room-server tests (unittest)
 scripts/
   buildAll.py         build every project, assemble dist/, write the SW precache
@@ -85,7 +85,10 @@ games.jackdemarinis.com runs on the Mac mini home server as the `games` service 
 
 One image, built from the `Dockerfile`: a Node 22 stage runs `npm run build`
 (`buildAll.py --install`, a clean `npm ci` per project), then a slim Python image
-serves `dist/` with uvicorn. Rooms live in memory, so keep one replica.
+serves `dist/` with uvicorn. Rooms (and sign-in throttling) live in memory, so keep
+one replica. The accounts database is `~/homeserver/data/games/jackGames.db` on the
+mini, mounted into the container at `/app/data` (`DATA_DIR=/app/data`). It is not
+on the RAID mirror: copy it somewhere safe if you start backing up the SSD.
 
 **Pushing to `main` deploys automatically.** The launchd job
 `com.homeserver.games-autodeploy` runs `~/homeserver/scripts/gamesAutoDeploy.py`
@@ -97,12 +100,42 @@ Deploy by hand: `cd ~/homeserver/gameLibrary && git pull && cd .. && docker comp
 
 `railway.json` is left over from the old Railway deploy and is unused.
 
+## Accounts
+
+Optional JackGames accounts (`/account/`): a username and a password, no email.
+Signed in, each game's progress is saved to the server and follows you to any
+browser; signed out, everything still works from localStorage.
+
+- **Server** (`app/`): SQLite via SQLAlchemy at `DATA_DIR/jackGames.db`
+  (`app/db.py`, `app/models.py`). Passwords are scrypt hashes; sessions are
+  httpOnly, Secure, SameSite=Lax cookies whose token is stored only as a SHA-256.
+  Wrong passwords are throttled per username and per address, and every API write
+  must come from this site's own origin. Routes: `app/routers/accounts.py`,
+  `saves.py`, `friends.py`. Tests: `tests/test_accounts.py`.
+- **Cloud saves**: one JSON blob per game per player, plus a few `{label, value}`
+  stats for the account page. Each game has its own copy of
+  `src/shared/cloudSave.ts`, which syncs before the game reads its save and
+  uploads shortly after each write. Revisions catch two devices writing at once;
+  a reset is stored as a revision with no data, so every browser clears its copy.
+  Dustline syncs its campaign, Lanternwake its checkpoint save and map, and
+  Pétanque a career record (matches, wins, points). Settings stay per browser.
+- **Restarting a game**: Dustline and Lanternwake have a New Game button on the
+  title screen that asks before erasing. Any game can also be reset from the
+  account page.
+- **Friends**: send a request by username; once accepted you can open each
+  other's stats (`/account/?player=<name>`). Stats are friends-only.
+- **Account page**: your stats per game, reset progress, friends, change password,
+  sign out (here or everywhere), delete account.
+
+For local dev, set `COOKIE_SECURE=false` in `.env` (plain HTTP). Every Vite dev
+server proxies `/api` to uvicorn on :8000.
+
 ## Offline / install
 
 `buildAll.py` copies `library/dist` to `dist/`, each game's `dist` to
 `dist/<game>/`, then `precacheServiceWorker.py` writes every built file and a
 content-hash version into `dist/sw.js`. The service worker never caches `/api/`
-or `/ws/`. Single-player games work offline. Online rooms need the server.
+or `/ws/`. Single-player games work offline (cloud saves catch up next time). Online rooms need the server.
 
 ## Look
 

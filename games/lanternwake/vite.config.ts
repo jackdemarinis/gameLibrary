@@ -4,5 +4,6 @@ import { defineConfig } from "vite";
 export default defineConfig({
   // Relative asset URLs so the build works from any folder.
   base: "./",
-  server: { host: "0.0.0.0", port: 5175, strictPort: true },
+  // Cloud saves go to the FastAPI app at the repo root (uvicorn on :8000).
+  server: { host: "0.0.0.0", port: 5175, strictPort: true, proxy: { "/api": "http://localhost:8000" } },
 });

@@ -101,11 +101,14 @@ root.innerHTML = `
       ${icons.brand}
       <span class="brandWord">jack<span class="brandAccent">games</span><span class="brandCursor" aria-hidden="true"></span></span>
     </a>
-    <label class="search">
-      <span class="searchPrompt" aria-hidden="true">&gt;</span>
-      <input type="search" placeholder="search games" aria-label="Search games" autocomplete="off" spellcheck="false" />
-      <kbd>/</kbd>
-    </label>
+    <div class="headerTools">
+      <label class="search">
+        <span class="searchPrompt" aria-hidden="true">&gt;</span>
+        <input type="search" placeholder="search games" aria-label="Search games" autocomplete="off" spellcheck="false" />
+        <kbd>/</kbd>
+      </label>
+      <a class="accountLink" href="./account/">sign in</a>
+    </div>
   </header>
 
   <nav class="catRow" aria-label="Categories">
@@ -160,6 +163,19 @@ root.innerHTML = `
     <span>Free browser games, made by Jack. Best with a keyboard and mouse.</span>
   </footer>
 `;
+
+// ---------- account link ----------
+
+// The header says who is signed in. Offline or signed out, it stays "sign in".
+const accountLink = root.querySelector<HTMLAnchorElement>(".accountLink")!;
+fetch("./api/account/me", { credentials: "same-origin" })
+  .then((response) => (response.ok ? response.json() : null))
+  .then((body: { user: { username: string } | null } | null) => {
+    if (!body?.user) return;
+    accountLink.textContent = `@${body.user.username}`;
+    accountLink.classList.add("isSignedIn");
+  })
+  .catch(() => undefined);
 
 // ---------- filtering ----------
 

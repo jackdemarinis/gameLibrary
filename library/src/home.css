@@ -175,6 +175,37 @@ kbd {
   color: var(--muted);
 }
 
+.headerTools {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--sp-3);
+  min-width: 0;
+  flex: 1;
+}
+
+/* Sign-in / account link (home and account pages). */
+.accountLink {
+  font: 600 var(--fs-xs) var(--font-mono);
+  display: inline-flex;
+  align-items: center;
+  height: 36px;
+  padding: 0 var(--sp-3);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  color: var(--text-2);
+  white-space: nowrap;
+}
+
+.accountLink:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.accountLink.isSignedIn {
+  color: var(--accent);
+}
+
 /* ---------- category filter ---------- */
 
 .catRow {
