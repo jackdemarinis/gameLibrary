@@ -149,7 +149,7 @@ function gameCard(game: (typeof games)[number], save: SaveSummary | undefined, o
         ${
           save?.hasProgress
             ? confirming
-              ? `<span class="confirmText">Erase all ${escapeHtml(game.title)} progress?</span>
+              ? `<span class="confirmText">Erase all ${escapeHtml(game.title)} progress, every save file?</span>
                  <button type="button" class="actionButton actionDanger actionSmall" data-action="reset" data-game="${game.id}">Yes, erase it</button>
                  <button type="button" class="actionButton actionGhost actionSmall" data-action="cancelConfirm">Keep it</button>`
               : `<button type="button" class="actionButton actionGhost actionSmall" data-action="confirm" data-confirm="${confirmId}">Reset progress</button>`
@@ -380,7 +380,7 @@ page.addEventListener("click", (event) => {
       await api.resetSave(game);
       state.saves = (await api.saves()).saves;
       const title = games.find((entry) => entry.id === game)?.title ?? game;
-      return `${title} progress erased. Every browser you play on starts fresh next time it opens the game.`;
+      return `${title} progress erased, every save file. Every browser you play on starts fresh next time it opens the game.`;
     });
   } else if (action === "accept" && user) {
     void perform(button, async () => {
